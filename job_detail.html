@@ -572,7 +572,12 @@ function renderJob(job) {
 
             const brand = job.brand_color || null;
     const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
-    const payUnit = { annual: '/yr', yearly: '/yr', weekly: '/week', hourly: '/hr' }[(job.pay_type || '').toLowerCase()] || '';
+    const payType = (job.pay_type || '').toLowerCase();
+const payNum = parseFloat((String(pay || '').replace(/,/g, '').match(/\d+(\.\d+)?/) || [])[0]);
+const unitMap = { annual: '/yr', yearly: '/yr', weekly: '/week', hourly: '/hr' };
+const guess = payNum >= 10000 ? '/yr' : (payNum >= 150 ? '/week' : '/hr');
+const hasUnit = /\/|per\s/i.test(pay || '');
+const payUnit = hasUnit ? '' : (((payType === 'hourly' || !payType) && payNum) ? guess : (unitMap[payType] || ''));
     const brandChips = [
                 `<span class="brand-chip loc">📍 ${landingCity ? 'Hiring near ' + landingCity : (job.hiring_area ? 'Hiring in ' + job.hiring_area : 'Hiring near ' + (job.hiring_location || job.location || ''))}</span>`,
         job.home_time ? `<span class="brand-chip">Home ${cap(job.home_time)}</span>` : '',
